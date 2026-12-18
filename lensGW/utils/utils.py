@@ -198,7 +198,7 @@ def TimeDelay(Img_ra, Img_dec, source_ra, source_dec, zL, zS, lens_model_list, k
     # transform the redshift to angular diameter distance
     DL         = cosmo.angular_diameter_distance(zL)
     DS         = cosmo.angular_diameter_distance(zS)
-    DLS        = cosmo.angular_diameter_distance_z1z2(zL, zS)
+    DLS        = cosmo.angular_diameter_distance(zL, zS)
     D          = DLS/(DL*DS)
     D          = np.float64(D/(Mpc))
     prefactor  = (1+zL)/(D*c)
@@ -266,7 +266,7 @@ def NablaTimeDelay(Img_ra, Img_dec, source_ra, source_dec, zL, zS, lens_model_li
     # transform the redshift to angular diameter distance
     DL         = cosmo.angular_diameter_distance(zL)
     DS         = cosmo.angular_diameter_distance(zS)
-    DLS        = cosmo.angular_diameter_distance_z1z2(zL, zS)
+    DLS        = cosmo.angular_diameter_distance(zL, zS)
     D          = DLS/(DL*DS)
     D          = np.float64(D/(Mpc))
     prefactor  = (1+zL)/(D*c)
@@ -406,7 +406,7 @@ def eval_Einstein_radius(zL, zS, mL, cosmo=None):
     # process input parameters    
     DL       = cosmo.angular_diameter_distance(zL)
     DS       = cosmo.angular_diameter_distance(zS)
-    DLS      = cosmo.angular_diameter_distance_z1z2(zL, zS)
+    DLS      = cosmo.angular_diameter_distance(zL, zS)
     D        = DLS/(DL*DS)
     D        = np.float64(D/(Mpc))
     theta_E2 = (4*G*mL*Msun_Kg*D)/c**2                                                                                                                                                                                                                                                                                                                                                                                                                            
