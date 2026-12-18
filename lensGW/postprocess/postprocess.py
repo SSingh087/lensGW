@@ -1,10 +1,7 @@
 import numpy as np
 import matplotlib as mpl
-import matplotlib.colors as mcolors
-import matplotlib.cm as cm
 import matplotlib.pyplot as plt
 import os 
-import sys
 from lenstronomy.LensModel.lens_model import LensModel                                                                                                 
                   
 def plot_images(output_folder,

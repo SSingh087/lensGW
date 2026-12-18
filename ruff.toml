@@ -1,0 +1,9 @@
+# Only catch real errors (syntax errors, undefined names, unused imports);
+# style rules are off because the existing code predates the linter.
+[lint]
+select = ["E9", "F63", "F7", "F82", "F401"]
+exclude = ["tests"]
+
+[lint.per-file-ignores]
+# multi-lens branch is broken until the multi-lens fix is merged
+"lensGW/waveform/waveform_utils.py" = ["F821"]

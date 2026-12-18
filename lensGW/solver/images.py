@@ -174,6 +174,7 @@ def microimages(source_ra,
                 kwargs_lens,
                 **kwargs):
     import time 
+    start = time.time()
     
     # default kwargs for the complete model
     solverKwargs = {'Scaled'           : kwargs['Scaled'],  
@@ -332,6 +333,6 @@ def microimages(source_ra,
             sys.stderr.write('\n\nNo images found for the complete model\n')
             return None, None, None
 
-        if solverKwargs['Verbose']: sys.stdout.write('Elapsed time: {0} seconds\n\n'.format(end-start)) 
+        if solverKwargs['Verbose']: sys.stdout.write('Elapsed time: {0} seconds\n\n'.format(time.time()-start)) 
         
         return Img_ra, Img_dec, MacroImg_ra, MacroImg_dec, pixel_width      

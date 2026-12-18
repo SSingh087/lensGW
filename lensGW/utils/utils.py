@@ -1,5 +1,4 @@
 import numpy as np
-import astropy
 import sys
 import lensGW.constants.constants as const
 from lenstronomy.LensModel.lens_model import LensModel

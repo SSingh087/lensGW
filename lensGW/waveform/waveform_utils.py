@@ -1,7 +1,4 @@
 from numpy import append, zeros, array, float64
-from pycbc.waveform import get_td_waveform, get_fd_waveform
-from pycbc.detector import Detector
-import configparser as ConfigParser
 from lensGW.utils.utils import eval_Einstein_radius
 from lensGW.solver.images import microimages
             
