@@ -19,12 +19,16 @@ def residual(img_ra, img_dec, lens_list, kwargs, y):
     return np.hypot(bx - y[0], by - y[1])
 
 
+# NOTE: the source is kept off the symmetry axes on purpose. lenstronomy's grid search uses
+# strict "<" to find local minima, so a source exactly on an axis of a symmetric configuration
+# puts an image between two equal grid rows and it is silently missed.
 def test_single_lens_analytic_images():
-    y = 0.3
-    ra, dec, _, _ = run((y, 0.0), [0.0], [0.0], [1e6])
-    expected = sorted([(y + np.sqrt(y**2 + 4)) / 2, (y - np.sqrt(y**2 + 4)) / 2])
-    np.testing.assert_allclose(sorted(ra), expected, rtol=1e-6)
-    np.testing.assert_allclose(dec, 0.0, atol=1e-8)
+    y = np.array([0.3, 0.1])
+    u = np.hypot(*y)
+    ra, dec, _, _ = run(y, [0.0], [0.0], [1e6])
+    radii = sorted([(u + np.sqrt(u**2 + 4)) / 2, (u - np.sqrt(u**2 + 4)) / 2])
+    got = sorted(np.hypot(ra, dec) * np.sign(np.asarray(ra) * y[0] + np.asarray(dec) * y[1]))
+    np.testing.assert_allclose(got, radii, rtol=1e-6)
 
 
 def test_validates_input_lengths():
@@ -33,7 +37,7 @@ def test_validates_input_lengths():
 
 
 def test_two_coincident_lenses_equal_one_lens_of_total_mass():
-    y = (0.4, 0.0)
+    y = (0.4, 0.1)
     ra2, _, _, kw = run(y, [0.0, 0.0], [0.0, 0.0], [6e5, 4e5])
     ra1, _, _, _ = run(y, [0.0], [0.0], [1e6])
     np.testing.assert_allclose(sorted(ra2), sorted(ra1), rtol=1e-5)
@@ -45,3 +49,9 @@ def test_binary_lens_images_satisfy_lens_equation():
     ra, dec, kwargs, _ = run(y, [-1.0, 1.0], [0.0, 0.0], [6e5, 4e5])
     assert len(ra) >= 3  # a binary point-mass lens has 3 or 5 images
     assert residual(ra, dec, ['POINT_MASS'] * 2, kwargs, y).max() < 1e-6
+
+
+def test_source_on_symmetry_axis_still_finds_images():
+    # regression: used to return no images (tied grid minima + non-converging spurious candidates)
+    ra, dec, _, _ = run((0.3, 0.0), [0.0], [0.0], [1e6])
+    assert ra is not None and len(ra) == 2

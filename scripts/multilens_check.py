@@ -8,8 +8,8 @@ from lensGW.utils.utils import magnifications
 
 ZL, ZS = 0.5, 2.0
 cases = {
-    "single lens, y=0.3": ((0.3, 0.0), [0.0], [0.0], [1e6]),
-    "two coincident lenses, y=0.3": ((0.3, 0.0), [0.0, 0.0], [0.0, 0.0], [6e5, 4e5]),
+    "single lens, y=(0.3, 0.1)": ((0.3, 0.1), [0.0], [0.0], [1e6]),
+    "two coincident lenses, y=(0.3, 0.1)": ((0.3, 0.1), [0.0, 0.0], [0.0, 0.0], [6e5, 4e5]),
     "binary lens, 3 or 5 images": ((0.3, 0.1), [-1.0, 1.0], [0.0, 0.0], [6e5, 4e5]),
 }
 for name, (y, lra, ldec, m) in cases.items():
