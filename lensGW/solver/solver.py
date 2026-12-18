@@ -72,7 +72,7 @@ def lens_eq_solutions(source_ra,
                                                                         verbose       = verbose)
                                                                           
     if verbose:
-        sys.stdoutz.write('\n')
+        sys.stdout.write('\n')
         sys.stdout.write('Interesting regions of the first grid (no iteration yet):\n\n')
         sys.stdout.write('ra:\n{0}\n'.format(x_mins))
         sys.stdout.write('dec:\n{0}\n'.format(y_mins))
