@@ -2,6 +2,40 @@ from lenstronomy.LensModel.Solver.lens_equation_solver import LensEquationSolver
 from lensGW.utils.utils import *
 import sys
  
+# candidates with displacement > _PRUNE_FACTOR * pixel width are discarded after the first iteration
+_PRUNE_FACTOR = 100
+
+
+def _newton_polish(lens_model, kwargs_lens, source_ra, source_dec, x0, y0, max_shift, tol, max_iter=30):
+    """
+    Refines a candidate solution of the lens equation with Newton iterations.
+
+    :returns: (x, y, displacement) if it converged to a displacement below *tol* within *max_shift* of
+              the starting point, None otherwise
+    """
+    x, y = float(x0), float(y0)
+    for _ in range(max_iter):
+        bx, by = lens_model.ray_shooting(x, y, kwargs_lens)
+        dx, dy = bx - source_ra, by - source_dec
+        delta  = np.sqrt(dx*dx + dy*dy)
+        if not np.isfinite(delta):
+            return None
+        if delta < tol:
+            if np.hypot(x - x0, y - y0) > max_shift:
+                return None
+            return x, y, delta
+        fxx, fxy, fyx, fyy = lens_model.hessian(x, y, kwargs_lens)
+        a, b, c, d = 1 - fxx, -fxy, -fyx, 1 - fyy
+        det = a*d - b*c
+        if det == 0 or not np.isfinite(det):
+            return None
+        x -= ( d*dx - b*dy)/det
+        y -= (-c*dx + a*dy)/det
+        if np.hypot(x - x0, y - y0) > max_shift:
+            return None
+    return None
+
+
 def lens_eq_solutions(source_ra,
                       source_dec,
                       x_center,
@@ -62,17 +96,20 @@ def lens_eq_solutions(source_ra,
     
     # find the pixels' centers which minimize locally the displacement (delta_map) w.r.t. the source position
     # returns the pixel width as an input for the iteration    
+    # shift the grid by a fraction of a pixel: lenstronomy looks for strict local minima, so for symmetric
+    # configurations (e.g. source on a symmetry axis of the lens) an image halfway between two grid rows
+    # would tie and be missed. The shift is harmless since candidates are refined afterwards.
     x_mins, y_mins, delta_map, pixel_width = ImgFrS.candidate_solutions(sourcePos_x   = source_ra,
                                                                         sourcePos_y   = source_dec,
                                                                         kwargs_lens   = kwargs_lens,
                                                                         min_distance  = min_distance,
                                                                         search_window = search_window,
-                                                                        x_center      = x_center,
-                                                                        y_center      = y_center,
+                                                                        x_center      = x_center + 0.1234567*min_distance,
+                                                                        y_center      = y_center + 0.0765432*min_distance,
                                                                         verbose       = verbose)
                                                                           
     if verbose:
-        sys.stdoutz.write('\n')
+        sys.stdout.write('\n')
         sys.stdout.write('Interesting regions of the first grid (no iteration yet):\n\n')
         sys.stdout.write('ra:\n{0}\n'.format(x_mins))
         sys.stdout.write('dec:\n{0}\n'.format(y_mins))
@@ -102,6 +139,21 @@ def lens_eq_solutions(source_ra,
                 im_ra.extend([x_mins[i]])
                 im_dec.extend([y_mins[i]])
                 absmapped_lens.extend([delta_map[i]])
+                continue
+
+            # a candidate whose displacement is much larger than its pixel cannot converge to a solution
+            # (e.g. the numerically singular lens centre, where the deflection is returned as zero)
+            if ctr > 0 and delta_map[i] > _PRUNE_FACTOR*pixel_width:
+                continue
+
+            # Newton polish: the best pixel can be further from the true image than the zoom window
+            # reaches (small singular value of the Jacobian), so refine with the lens Hessian first
+            polished = _newton_polish(ImgFrS.lensModel, kwargs_lens, source_ra, source_dec,
+                                      x_mins[i], y_mins[i], 2*pixel_width, precision_limit)
+            if polished is not None:
+                im_ra.extend([polished[0]])
+                im_dec.extend([polished[1]])
+                absmapped_lens.extend([polished[2]])
             else:
                 # minima around which the zoom is required 
                 check_minsRA.append(x_mins[i]) 

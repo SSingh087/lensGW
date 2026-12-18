@@ -42,11 +42,26 @@ Dependencies (installed automatically, also listed in [requirements.txt](require
 3. Compute magnifications, time delays and Morse indices with `lensGW.utils`.
 4. Build F(f) with `geometricalOpticsMagnification`, then lens the PyCBC polarizations with `get_lensed_gws(F, hp, hc)`.
 
+## Multi-lens support
+
+`lens_waveform_model.eval_param` handles one lens or several point-mass lenses at the same redshift (e.g. a binary lens). Pass one entry per lens in `mL`, `lens_ra`, `lens_dec` and `lens_model_list`. The source position is in units of the Einstein radius of the *total* mass, and each lens position is in units of that lens' own Einstein radius.
+
+```python
+from lensGW.waveform.waveform_utils import lens_waveform_model as L
+
+ra, dec, kwargs_lens, solver_kwargs = L.eval_param(
+    0.3, 0.1,                      # source position
+    [-1.0, 1.0], [0.0, 0.0],       # lens positions
+    2.0, 0.5,                      # zS, zL
+    [6e5, 4e5],                    # lens masses [Msun]
+    ['POINT_MASS'] * 2, False)     # lens models, optimization off
+```
+
 ## Known limitations
 
-- Only the single-lens branch of `lens_waveform_model.eval_param` works. The multi-lens branch is marked work in progress in the source and refers to variables it never defines.
-- `eval_param` is called on the class, not on an instance.
-- There are no tests or worked examples yet.
+- Multi-lens support covers lenses at a single redshift, solved together as one macromodel.
+- `eval_param` returns `None` for the images if none are found.
+- Test coverage is limited to image finding (`tests/test_eval_param.py`); the amplification factor and waveform lensing are not tested yet.
 
 ## Development
 
